@@ -1,0 +1,7 @@
+{
+  "name": "fixture-expo-good",
+  "private": true,
+  "dependencies": {
+    "expo": "*"
+  }
+}
