@@ -37,7 +37,7 @@ Wymagania: Node `>=20.9`, TypeScript `>=5.0 <6.1` w repo (typy sprawdza TypeScri
 - `chobart-lint [ścieżki] [--fix] [--format=…] [--cache] [--prune-suppressions] [--no-warn-ignored]` – ESLint z konfiguracją pakietu, `--max-warnings 0`, domyślnie `.`. `--no-warn-ignored` jest dla hooków podających pliki po nazwie.
 - `chobart-lint-baseline` – zamraża obecne błędy całego repo w `eslint-suppressions.json`.
 - `chobart-lint-ratchet [ref]` – oblewa, gdy zamrożonych błędów jest więcej niż w `ref` (domyślnie `origin/main`).
-- `chobart-format [ścieżki] [--check | --write | --list-different]` – Prettier z konfiguracją pakietu, domyślnie `--check .`.
+- `chobart-format [ścieżki] [--check | --write | --list-different]` – Prettier z konfiguracją pakietu, domyślnie `--check .`. Pomija `eslint-suppressions.json`.
 
 Wszystkie uruchamiają ESLint i Prettier w wersjach z tego pakietu, niezależnie od tego, co jest w repo. Inne flagi są odrzucane.
 
