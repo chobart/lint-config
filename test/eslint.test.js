@@ -29,6 +29,9 @@ const expectedByFile = {
   "bad/disable-unlimited.ts": "@eslint-community/eslint-comments/no-unlimited-disable",
   "bad/disable-restricted.ts": "@eslint-community/eslint-comments/no-restricted-disable",
   "bad/unused-disable.ts": UNUSED_DIRECTIVE,
+  "bad/disable-hooks-deps.tsx": "@eslint-community/eslint-comments/no-restricted-disable",
+  "bad/template-object.ts": "@typescript-eslint/restrict-template-expressions",
+  "bad/throw-string.ts": "@typescript-eslint/only-throw-error",
 };
 
 function runEslint() {

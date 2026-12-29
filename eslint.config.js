@@ -18,17 +18,31 @@ import tseslint from "typescript-eslint";
 // `import.meta.dirname` wskazywałby na node_modules pakietu, dlatego cwd.
 const rootDir = process.cwd();
 const gitignorePath = path.join(rootDir, ".gitignore");
+// Ścieżki pomijane wybiera repo aplikacji (pliki cudze lub generowane, ale śledzone w gicie). Składnia .gitignore.
+const lintignorePath = path.join(rootDir, ".lintignore");
 
 const TS_FILES = ["**/*.{ts,tsx,mts,cts}"];
 const JS_FILES = ["**/*.{js,jsx,mjs,cjs}"];
 const JSX_FILES = ["**/*.{jsx,tsx}"];
+const TEST_DIRS = "{test,tests,testing,e2e,__tests__}";
+const TS_TEST_FILES = ["**/*.{test,spec}.{ts,tsx,mts,cts}", `**/${TEST_DIRS}/**/*.{ts,tsx,mts,cts}`];
+// Bez JSX: w takich plikach testów nie ma komponentów, a pomocniki nazwane use* nie są hookami Reacta.
+const NON_JSX_TEST_FILES = ["**/*.{test,spec}.{ts,mts,cts,js,mjs,cjs}", `**/${TEST_DIRS}/**/*.{ts,mts,cts,js,mjs,cjs}`];
+const SCRIPT_FILES = ["**/scripts/**", "**/bin/**"];
+const UNUSED_VARS = {
+  argsIgnorePattern: "^_",
+  varsIgnorePattern: "^_",
+  caughtErrorsIgnorePattern: "^_",
+  destructuredArrayIgnorePattern: "^_",
+  ignoreRestSiblings: true,
+};
 
 // Reguł z tej listy nie da się wyłączyć nawet komentarzem z powodem.
 const NEVER_DISABLE = [
   "@typescript-eslint/no-floating-promises",
   "@typescript-eslint/no-misused-promises",
   "@typescript-eslint/ban-ts-comment",
-  "react-hooks/rules-of-hooks",
+  "react-hooks/*",
   "@eslint-community/eslint-comments/*",
 ];
 
@@ -54,6 +68,7 @@ const baseConfigs = [
     ignores: ["**/node_modules/", "**/build/", "**/dist/", "**/coverage/", "**/.react-router/", "**/.vercel/"],
   },
   ...(existsSync(gitignorePath) ? [includeIgnoreFile(gitignorePath, "chobart/gitignore")] : []),
+  ...(existsSync(lintignorePath) ? [includeIgnoreFile(lintignorePath, "chobart/lintignore")] : []),
   {
     name: "chobart/linter-options",
     linterOptions: {
@@ -105,14 +120,75 @@ const baseConfigs = [
     },
   },
   {
+    name: "chobart/jsx-rules",
+    files: JSX_FILES,
+    rules: {
+      // Własny prop `role` komponentu (częsty w React Native) to nie rola ARIA.
+      "jsx-a11y/aria-role": ["error", { ignoreNonDOM: true }],
+    },
+  },
+  {
+    name: "chobart/javascript-rules",
+    files: JS_FILES,
+    rules: { "no-unused-vars": ["error", UNUSED_VARS] },
+  },
+  {
     name: "chobart/typescript-rules",
     files: TS_FILES,
     rules: {
-      "@typescript-eslint/no-unused-vars": [
+      "@typescript-eslint/no-unused-vars": ["error", UNUSED_VARS],
+      // Liczba w szablonie tekstu i skrót strzałkowy `() => zrobCos()` to nie błędy: w pomiarze czterech repo
+      // dawały ponad jedną trzecią zgłoszeń poza testami, bez żadnego realnego problemu.
+      "@typescript-eslint/restrict-template-expressions": [
         "error",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" },
+        {
+          allowAny: false,
+          allowBoolean: false,
+          allowNever: false,
+          allowNullish: false,
+          allowNumber: true,
+          allowRegExp: false,
+        },
+      ],
+      "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
+      // React Router: `throw redirect(...)`, `throw new Response(...)`, `throw data(...)` to udokumentowany idiom.
+      "@typescript-eslint/only-throw-error": [
+        "error",
+        {
+          allow: [
+            { from: "lib", name: "Response" },
+            { from: "package", package: "react-router", name: "DataWithResponseInit" },
+          ],
+        },
       ],
     },
+  },
+  // Testy: atrapy i dane testowe z natury używają `!`, `any` i funkcji async bez await. W pomiarze to 76% zgłoszeń
+  // największego repo; wymuszanie ich tam nie łapie błędów, a zaciemnia testy.
+  {
+    name: "chobart/tests",
+    files: TS_TEST_FILES,
+    rules: {
+      "@typescript-eslint/no-non-null-assertion": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
+      "@typescript-eslint/require-await": "off",
+      "@typescript-eslint/unbound-method": "off",
+    },
+  },
+  {
+    name: "chobart/tests-without-jsx",
+    files: NON_JSX_TEST_FILES,
+    rules: { "react-hooks/rules-of-hooks": "off" },
+  },
+  // Skrypty i narzędzia wiersza poleceń piszą na standardowe wyjście celowo.
+  {
+    name: "chobart/scripts",
+    files: SCRIPT_FILES,
+    rules: { "no-console": "off" },
   },
   // Decyzja 9: wyjątek tylko jako `eslint-disable-next-line <reguła> -- powód`.
   {
