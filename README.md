@@ -62,7 +62,7 @@ Błędów parsowania nie da się zamrozić: plik TS spoza `tsconfig` trzeba dopi
 - Katalogi `scripts/` i `bin/`: `no-console` wyłączone.
 - Pakiety z `expo` w `dependencies` (szukane do trzech poziomów pod katalogiem repo): zabroniona destrukturyzacja `process.env` i dostęp `process.env[...]` — Expo wstawia wartość tylko przy zapisie `process.env.NAZWA`. Nie dotyczy plików `*.config.*`, `scripts/`, `bin/` i testów.
 - Prettier: podwójne cudzysłowy, szerokość 120, przecinki na końcu, sortowanie importów, sortowanie klas Tailwinda (domyślny motyw Tailwind 4).
-- Ignorowane: `.gitignore` repo oraz `build/`, `dist/`, `coverage/`, `.react-router/`, `.vercel/`.
+- Ignorowane: `.gitignore` repo oraz `build/`, `dist/`, `coverage/`, `.react-router/`, `.vercel/`, `.expo/`.
 - Pliki śledzone w gicie, ale cudze lub generowane, repo wypisuje w `.lintignore` (ESLint) i `.prettierignore` (Prettier); składnia `.gitignore`. Pakiet nie zna ścieżek żadnego repo.
 
 ## Wyjątki

@@ -74,6 +74,11 @@ test("pliki w good/ przechodzą bez uwag", () => {
   }
 });
 
+test("katalog .expo/ z plikami generowanymi przez Expo jest pomijany", () => {
+  const generatedFiles = [...messagesByFile.keys()].filter((file) => file.includes(".expo/"));
+  assert.deepEqual(generatedFiles, []);
+});
+
 test("żadna reguła w wyliczonej konfiguracji nie jest ostrzeżeniem", () => {
   for (const file of ["good/component.tsx", "good/tool.config.js"]) {
     const run = spawnSync(eslintBin, ["-c", path.join(packageDir, "eslint.config.js"), "--print-config", file], {

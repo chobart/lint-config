@@ -27,7 +27,8 @@ Wszystkie 16 trafień leży poza kodem aplikacji Expo i jest poprawnym kodem Nod
    - plugin 1.2.1 ma `engines.node` bez Node 20 (pakiet deklaruje `>=20.9.0`) i `eslint` w `dependencies`;
    - reguła pluginu o dostępie dynamicznym patrzy tylko na deklaracje zmiennych; selektor łapie każde `process.env[...]`;
    - komunikat po polsku mówi, co napisać zamiast.
-4. Reguły `use-dom-exports` i `prefer-box-shadow` z pluginu: poza zakresem (żadne repo ich nie miało jako błąd).
+4. Katalog `.expo/` jest pomijany jak `.react-router/`: Expo zapisuje w nim przy każdym starcie plik typów tras z `/* eslint-disable */`, a pakiet czyta tylko `.gitignore` z katalogu repo (szablon Expo ignoruje `.expo/` w `.gitignore` aplikacji mobilnej). Zmierzone na świeżej aplikacji po pierwszym buildzie: 4 błędy w `.expo/types/router.d.ts`. Śledzonych plików w `.expo/` w pięciu repo: 0.
+5. Reguły `use-dom-exports` i `prefer-box-shadow` z pluginu: poza zakresem (żadne repo ich nie miało jako błąd).
 
 ## Kroki
 
@@ -36,4 +37,5 @@ Wszystkie 16 trafień leży poza kodem aplikacji Expo i jest poprawnym kodem Nod
 - [x] Pomiar konfiguracją pakietu na kodzie aplikacji Expo: repo B 1104 pliki, repo C 177 plików — 0 trafień w obu; reguła obejmuje pliki aplikacji, pomija pliki konfiguracji i kod web (`--print-config`).
 - [x] README (§ Zasady), wersja 1.2.0.
 - [x] PR.
+- [x] `.expo/` w pomijanych: przykład `test/fixture/good/expo-app/.expo/`, przed zmianą 5 testów czerwonych.
 - [ ] Po scaleniu: tag `v1.2.0` na `main` (właściciel albo na jego polecenie).

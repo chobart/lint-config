@@ -93,7 +93,15 @@ function warnToError(configs) {
 const baseConfigs = [
   {
     name: "chobart/ignores-defaults",
-    ignores: ["**/node_modules/", "**/build/", "**/dist/", "**/coverage/", "**/.react-router/", "**/.vercel/"],
+    ignores: [
+      "**/node_modules/",
+      "**/build/",
+      "**/dist/",
+      "**/coverage/",
+      "**/.react-router/",
+      "**/.vercel/",
+      "**/.expo/",
+    ],
   },
   ...(existsSync(gitignorePath) ? [includeIgnoreFile(gitignorePath, "chobart/gitignore")] : []),
   ...(existsSync(lintignorePath) ? [includeIgnoreFile(lintignorePath, "chobart/lintignore")] : []),
