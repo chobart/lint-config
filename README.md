@@ -30,7 +30,7 @@ Wspólna konfiguracja ESLint i Prettier dla repo JS/TS. Repo aplikacji nie zmien
 
 6. Repo z istniejącym kodem: `npx chobart-lint-baseline` (sekcja „Repo z istniejącymi błędami”).
 
-Wymagania: Node `>=20.9`, TypeScript `>=5.0 <6.1` w repo (typy sprawdza TypeScript repo). npm `>=12`: npm 11.12 z `allow-git=root` odrzuca w `npm ci` zależność git zapisaną w pliku blokady (`EALLOWGIT`).
+Wymagania: Node `>=20.9`, TypeScript `>=5.0 <6.1` w repo (typy sprawdza TypeScript repo). npm: 11.12.1 z `allow-git=root` odrzuca w `npm ci` zależność git zapisaną w pliku blokady (`EALLOWGIT`); działają 11.6.2 (opcji nie zna), 11.21.3 (Node 24.24) i 12.2.3.
 
 ## Komendy
 
