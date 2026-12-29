@@ -10,7 +10,7 @@ import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import tseslint from "typescript-eslint";
 
@@ -29,6 +29,9 @@ const TS_TEST_FILES = ["**/*.{test,spec}.{ts,tsx,mts,cts}", `**/${TEST_DIRS}/**/
 // Bez JSX: w takich plikach testów nie ma komponentów, a pomocniki nazwane use* nie są hookami Reacta.
 const NON_JSX_TEST_FILES = ["**/*.{test,spec}.{ts,mts,cts,js,mjs,cjs}", `**/${TEST_DIRS}/**/*.{ts,mts,cts,js,mjs,cjs}`];
 const SCRIPT_FILES = ["**/scripts/**", "**/bin/**"];
+const CODE_FILE_PATTERN = "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}";
+// Jak głęboko pod katalogiem repo szukać pakietów Expo: `mobile/` to poziom 1, `apps/mobile/` to poziom 2.
+const EXPO_SEARCH_DEPTH = 3;
 const UNUSED_VARS = {
   argsIgnorePattern: "^_",
   varsIgnorePattern: "^_",
@@ -45,6 +48,31 @@ const NEVER_DISABLE = [
   "react-hooks/*",
   "@eslint-community/eslint-comments/*",
 ];
+
+function dependsOnExpo(manifestPath) {
+  try {
+    return "expo" in (JSON.parse(readFileSync(manifestPath, "utf8")).dependencies ?? {});
+  } catch {
+    // Uszkodzony package.json to nie sprawa lintu: pakiet po prostu nie liczy się jako aplikacja Expo.
+    return false;
+  }
+}
+
+// Katalogi pakietów zależnych od `expo`, względem katalogu repo ("" to samo repo). Pakiet nie zna ścieżek żadnego
+// repo, więc szuka ich sam. Dowiązań symbolicznych nie przechodzi (`isDirectory()` zwraca dla nich false).
+function findExpoPackageDirs(relativeDir = "", depth = 0) {
+  const absoluteDir = path.join(rootDir, relativeDir);
+  const manifestPath = path.join(absoluteDir, "package.json");
+  const found = existsSync(manifestPath) && dependsOnExpo(manifestPath) ? [relativeDir] : [];
+  if (depth === EXPO_SEARCH_DEPTH) return found;
+  for (const entry of readdirSync(absoluteDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith(".") || entry.name === "node_modules") continue;
+    found.push(...findExpoPackageDirs(path.posix.join(relativeDir, entry.name), depth + 1));
+  }
+  return found;
+}
+
+const expoPackageDirs = findExpoPackageDirs();
 
 // Decyzja 8: każda reguła to błąd albo jest wyłączona. Presety pluginów mają część reguł jako "warn".
 function warnToError(configs) {
@@ -65,7 +93,15 @@ function warnToError(configs) {
 const baseConfigs = [
   {
     name: "chobart/ignores-defaults",
-    ignores: ["**/node_modules/", "**/build/", "**/dist/", "**/coverage/", "**/.react-router/", "**/.vercel/"],
+    ignores: [
+      "**/node_modules/",
+      "**/build/",
+      "**/dist/",
+      "**/coverage/",
+      "**/.react-router/",
+      "**/.vercel/",
+      "**/.expo/",
+    ],
   },
   ...(existsSync(gitignorePath) ? [includeIgnoreFile(gitignorePath, "chobart/gitignore")] : []),
   ...(existsSync(lintignorePath) ? [includeIgnoreFile(lintignorePath, "chobart/lintignore")] : []),
@@ -190,6 +226,35 @@ const baseConfigs = [
     files: SCRIPT_FILES,
     rules: { "no-console": "off" },
   },
+  // Aplikacje Expo: wartość `EXPO_PUBLIC_*` trafia do paczki tylko tam, gdzie kod pisze `process.env.NAZWA`.
+  // Inny zapis daje w aplikacji `undefined` bez błędu builda. Tylko w pakietach zależnych od `expo`: w kodzie
+  // serwera i skryptach Node te same zapisy są poprawne (pomiar pięciu repo: 16 z 16 trafień poza kodem Expo).
+  ...(expoPackageDirs.length > 0
+    ? [
+        {
+          name: "chobart/expo-public-vars",
+          files: expoPackageDirs.map((dir) => path.posix.join(dir, "**", CODE_FILE_PATTERN)),
+          // Pliki uruchamiane w Node przy buildzie i w testach, nie w aplikacji.
+          ignores: ["**/*.config.*", ...SCRIPT_FILES, ...TS_TEST_FILES, ...NON_JSX_TEST_FILES],
+          rules: {
+            "no-restricted-syntax": [
+              "error",
+              {
+                selector:
+                  ":matches(VariableDeclarator[id.type='ObjectPattern'] > MemberExpression.init, AssignmentExpression[left.type='ObjectPattern'] > MemberExpression.right)[object.name='process'][property.name='env']",
+                message:
+                  "Expo nie wstawi wartości po destrukturyzacji process.env. Napisz `process.env.NAZWA` dla każdej zmiennej.",
+              },
+              {
+                selector:
+                  "MemberExpression[computed=true][object.type='MemberExpression'][object.object.name='process'][object.property.name='env']",
+                message: "Expo nie wstawi wartości przy dostępie process.env[...]. Napisz `process.env.NAZWA` wprost.",
+              },
+            ],
+          },
+        },
+      ]
+    : []),
   // Decyzja 9: wyjątek tylko jako `eslint-disable-next-line <reguła> -- powód`.
   {
     name: "chobart/disable-comments",

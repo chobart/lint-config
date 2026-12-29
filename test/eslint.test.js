@@ -32,6 +32,8 @@ const expectedByFile = {
   "bad/disable-hooks-deps.tsx": "@eslint-community/eslint-comments/no-restricted-disable",
   "bad/template-object.ts": "@typescript-eslint/restrict-template-expressions",
   "bad/throw-string.ts": "@typescript-eslint/only-throw-error",
+  "bad/expo-app/public-var-destructuring.js": "no-restricted-syntax",
+  "bad/expo-app/public-var-dynamic.js": "no-restricted-syntax",
 };
 
 function runEslint() {
@@ -70,6 +72,11 @@ test("pliki w good/ przechodzą bez uwag", () => {
   for (const file of goodFiles) {
     assert.deepEqual(ruleIds(messagesByFile.get(file)), [], file);
   }
+});
+
+test("katalog .expo/ z plikami generowanymi przez Expo jest pomijany", () => {
+  const generatedFiles = [...messagesByFile.keys()].filter((file) => file.includes(".expo/"));
+  assert.deepEqual(generatedFiles, []);
 });
 
 test("żadna reguła w wyliczonej konfiguracji nie jest ostrzeżeniem", () => {
