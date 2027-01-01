@@ -16,6 +16,12 @@ Pisz po polsku.
 
 - Potrzebujesz czegoś, co może dać tylko właściciel (zgoda, klucz, wybór): issue „Potrzebne: <co>” z etykietą `czeka-na-barta`, pisane dla sesji, która nie zna tej rozmowy. Odpowiedź w issue nie budzi sesji: czytasz ją sam na początku tury i przed końcem pracy, a każdą wiadomość do właściciela kończysz listą swoich otwartych blokad.
 
+## Link do sesji
+
+- Każde issue, każdy komentarz (w issue i w PR) i każdy opis PR ma linię `Sesja Claude: <link sesji>`: przez link właściciel wraca do sesji, która to napisała.
+- Sesja w chmurze: `https://claude.ai/code/session_…`. Sesja w aplikacji na komputerze: pole `link` z narzędzia `get_session` (`session_id: "self"`), postać `claude://…/local_…`. Subagent: link sesji, która go uruchomiła.
+- `Sesja Claude: brak — <powód>` tylko dla tekstu spoza sesji Claude (automat) i sesji w samym terminalu.
+
 ## Wydanie
 
 - Zmiana reguł = nowa wersja w `package.json` i tag `vX.Y.Z` na `main` po scaleniu.
