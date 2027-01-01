@@ -1,4 +1,4 @@
-Status: w toku
+Status: zrobione (2.01.2027, lint-config#11)
 
 # Link do sesji w każdym issue, komentarzu i PR
 
@@ -7,3 +7,7 @@ Polecenie właściciela (2.01.2027). Repo nie miało tej zasady: w 7 ostatnich P
 ## Kroki
 
 1. `AGENTS.md`: sekcja „Link do sesji” — co ma linię, skąd link, kiedy wolno „brak”. Sprawdzenie: `npm test`.
+
+## Adres klikalny z każdego urządzenia (2.01.2027)
+
+Sesja w terminalu ze zdalnym sterowaniem bierze adres z `CLAUDE_CODE_BRIDGE_SESSION_ID`. W aplikacji zmienna jest pusta (pomiar 2.01), więc adres strony zdalnej podaje właściciel raz na sesję; do tego czasu wpisywany jest adres `claude://…`.
