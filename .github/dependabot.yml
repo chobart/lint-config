@@ -1,0 +1,26 @@
+# Wersje pakietów są przypięte, bo wyznaczają reguły: podnosi je agent osobnym zadaniem razem z nową wersją pakietu.
+# Dlatego aktualizacje wersji npm są wyłączone (limit 0), a wpis npm ustawia tylko poprawki bezpieczeństwa.
+# Akcje GitHuba: raz w miesiącu, jeden PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # 0 = bez aktualizacji wersji; poprawek bezpieczeństwa ten limit nie dotyczy
+    open-pull-requests-limit: 0
+    # domyślnie Dependabot przebazowuje PR po każdej zmianie gałęzi głównej = kolejne przebiegi sprawdzeń
+    rebase-strategy: disabled
+    groups:
+      # bez tej grupy każda podatność dostaje osobny PR i osobny przebieg sprawdzeń
+      bezpieczenstwo:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    rebase-strategy: disabled
+    groups:
+      akcje:
+        patterns: ["*"]
