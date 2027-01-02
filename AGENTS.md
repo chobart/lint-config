@@ -19,7 +19,7 @@ Pisz po polsku.
 ## Link do sesji
 
 - Każde issue, każdy komentarz (w issue i w PR) i każdy opis PR ma linię `Sesja Claude: <link sesji>`: przez link właściciel wraca do sesji, która to napisała.
-- Sesja w chmurze: `https://claude.ai/code/session_…`. Sesja w terminalu ze zdalnym sterowaniem: `https://claude.ai/code/<wartość $CLAUDE_CODE_BRIDGE_SESSION_ID>`, gdy zmienna jest niepusta. Sesja w aplikacji na komputerze (zmienna jest tam pusta): adres strony zdalnej `https://claude.ai/code/session_…`, który właściciel podał w tej rozmowie; nie masz go: poproś o niego raz i do odpowiedzi wpisuj pole `link` z narzędzia `get_session` (`session_id: "self"`), postać `claude://…/local_…` (otwiera sesję tylko na komputerze z aplikacją). Subagent: link sesji, która go uruchomiła.
+- Sesja w chmurze: `https://claude.ai/code/session_…`. Sesja na komputerze: gdy zmienna `CLAUDE_CODE_BRIDGE_SESSION_ID` jest niepusta, `https://claude.ai/code/<jej wartość>`; gdy pusta (tak jest w aplikacji), pole `link` z narzędzia `get_session` (`session_id: "self"`), postać `claude://…/local_…` (otwiera sesję na komputerze z aplikacją). Link bierzesz sam; właściciel adresów sesji nie podaje. Subagent: link sesji, która go uruchomiła.
 - `Sesja Claude: brak — <powód>` tylko dla tekstu spoza sesji Claude (automat) i sesji w samym terminalu.
 
 ## Wydanie
